@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Expenses</title>
+  <link rel="stylesheet" href="expense.css">
+</head>
+<body>
+
+<div class="top-bar">
+    <a href="expense.html">
+  <button class="add"> Add Expenses</button>
+</a>
+  <div class="info">
+    <span class="total" id="totalCount">Total Record 0</span>
+    Page No
+    <select><option>1</option></select>
+  </div>
+
+  <div class="search">
+    <select>
+      <option>-- Search By --</option>
+      <option>Hotel</option>
+      <option>Expense Type</option>
+    </select>
+    <input placeholder="search data">
+    <button>Search</button>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>SR.NO</th>
+      <th>HOTEL NAME</th>
+      <th>EXPENSE TYPE</th>
+      <th>DATE</th>
+      <th>AMOUNT</th>
+      <th>REMARK</th>
+      <th>UPDATE BY</th>
+      <th>ACTION</th>
+    </tr>
+  </thead>
+  <tbody id="expenseTable"></tbody>
+</table>
+
+<script src="expense.js"></script>
+</body>
+</html>

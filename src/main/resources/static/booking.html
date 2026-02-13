@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Admin System</title>
+    <link rel="stylesheet" href="booking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body onload="initApp()">
+
+    <nav class="navbar">
+        <div class="nav-brand" onclick="showDashboard()">
+            <i class="fa-solid fa-hotel"></i> Hotel Admin
+        </div>
+        <div class="nav-links">
+            <button class="btn btn-outline" onclick="showDashboard()">
+                <i class="fa-solid fa-gauge"></i> Dashboard
+            </button>
+            <button class="btn btn-primary" onclick="showBookingForm()">
+                <i class="fa-solid fa-plus"></i> New Booking
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <section id="view-dashboard">
+             
+            <div class="card mt-20">
+                <div class="card-header">
+                    <h3>Recent Bookings</h3>
+                    <select id="sourceFilter" class="input-select" onchange="applySourceFilter()">
+                        <option value="ALL">Show All Sources</option>
+                        <option value="Direct">Direct</option>
+                        <option value="OTA">OTA</option>
+                        <option value="Airbnb">Airbnb</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Guest Info</th>
+                                <th>Source</th>
+                                <th>Dates</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-booking" class="hidden">
+            <div class="card">
+                <div class="card-header-main">NEW BOOKING ENTRY</div>
+                <div class="card-body">
+                    <form id="bookingForm" onsubmit="return false;">
+                        
+                        <div class="row">
+                            <div class="col">
+                                <label>Hotel Name</label>
+                                <select id="hotelName" class="input">
+                                    <option value="">-- Select Hotel --</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label>Booking Source</label>
+                                <select id="bookingFrom" class="input">
+                                    <option value="Direct">Direct</option>
+                                    <option value="OTA">OTA</option>
+                                    <option value="Airbnb">Airbnb</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label>Ref Booking ID</label>
+                                <input type="text" id="refBookingId" class="input" placeholder="Optional">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col"><label>From Date</label><input type="date" id="fromDate" class="input"></div>
+                            <div class="col"><label>To Date</label><input type="date" id="toDate" class="input"></div>
+                            <div class="col">
+                                <label>Total Amount</label>
+                                <input type="number" id="totalAmountDisplay" class="input bg-light" readonly placeholder="0.00">
+                            </div>
+                            <div class="col"><label>Commission</label><input type="number" id="commission" class="input" placeholder="0.00"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col"><label>Contact</label><input type="text" id="customerContact" class="input"></div>
+                            <div class="col"><label>Full Name</label><input type="text" id="customerName" class="input"></div>
+                            <div class="col-sm"><label>Age</label><input type="number" id="age" class="input"></div>
+                            <div class="col"><label>Email</label><input type="email" id="customerEmail" class="input"></div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col"><label>Address</label><input type="text" id="customerAddress" class="input"></div>
+                        </div>
+
+                        <div class="section-title">Guest Details</div>
+                        <div class="row">
+                            <div class="col"><label>Count (e.g. 2 Adults)</label><input type="text" id="guestDetails" class="input"></div>
+                            <div class="col"><label>Guest Names (Comma separated)</label><input type="text" id="guestNames" class="input"></div>
+                        </div>
+
+                        <div class="row mt-20">
+                            <div class="col border-box">
+                                <h4>Add Bill Items</h4>
+                                <div class="input-group">
+                                    <input type="text" id="billDesc" class="input" placeholder="Item Name">
+                                    <input type="number" id="billAmount" class="input" placeholder="Cost">
+                                    <button type="button" class="btn btn-secondary" onclick="addBillingItem()">Add</button>
+                                </div>
+                                <div class="table-scroll">
+                                    <table class="table sm" id="billingTable">
+                                        <thead><tr><th>Desc</th><th class="text-right">Amt</th><th>Action</th></tr></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                                <div class="footer-bar">Total: <span id="totalBillingAmount">0.00</span></div>
+                            </div>
+
+                            <div class="col border-box">
+                                <h4>Add Payment</h4>
+                                <div class="input-group">
+                                    <input type="number" id="payAmount" class="input" placeholder="Amount">
+                                    <select id="payMode" class="input"><option>CASH</option><option>CARD</option><option>UPI</option></select>
+                                    <button type="button" class="btn btn-secondary" onclick="addPaymentItem()">Add</button>
+                                </div>
+                                <div class="table-scroll">
+                                    <table class="table sm" id="paymentTable">
+                                        <thead><tr><th class="text-right">Amt</th><th>Mode</th><th>Action</th></tr></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">Status & Room Allocation</div>
+                        <div class="row">
+                            <div class="col radio-group">
+                                <label><input type="radio" name="bookingStatus" value="BOOKED" checked> Booked</label>
+                                <label><input type="radio" name="bookingStatus" value="CHECK-IN"> Check-In</label>
+                                <label><input type="radio" name="bookingStatus" value="CHECK-OUT"> Check-Out</label>
+                                <label><input type="radio" name="bookingStatus" value="CANCELED"> Canceled</label>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col"><label>Room No</label><input type="text" id="roomNo" class="input"></div>
+                            <div class="col"><label>Remark</label><input type="text" id="bookingRemark" class="input"></div>
+                        </div>
+                        
+                        <div class="row">
+                             <div class="col"><label>Check In Time</label><input type="datetime-local" id="checkInTime" class="input"></div>
+                             <div class="col"><label>Check Out Time</label><input type="datetime-local" id="checkOutTime" class="input"></div>
+                        </div>
+
+                        <div class="center-actions mt-20">
+                            <button type="button" class="btn btn-primary large" onclick="submitBooking()">Save Booking</button>
+                            <button type="button" class="btn btn-danger large" onclick="showDashboard()">Cancel</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="customModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Title</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

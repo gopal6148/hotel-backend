@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profit & Loss Report</title>
+    <link rel="stylesheet" href="booking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Specific Styles for Report */
+        .report-summary { margin-bottom: 30px; }
+        .summary-table { width: 100%; border: 1px solid #ddd; text-align: right; }
+        .summary-table th { background: #e0e0e0; padding: 10px; text-align: center; border: 1px solid #ccc; }
+        .summary-table td { padding: 15px; font-size: 1.2rem; font-weight: bold; text-align: center; border: 1px solid #ccc; }
+        .profit-green { background-color: #00ff40; color: #000; }
+        .loss-red { background-color: #ff4d4d; color: #fff; }
+
+        .section-header { background: #e0e0e0; padding: 8px; font-weight: bold; text-align: center; border: 1px solid #ccc; margin-top: 20px; }
+        
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #eee; padding: 8px; border: 1px solid #ccc; text-align: center; }
+        .data-table td { padding: 8px; border: 1px solid #ccc; text-align: right; }
+        .data-table td:first-child, .data-table td:nth-child(2), .data-table td:nth-child(3) { text-align: left; }
+        
+        .total-row { background: #99ffcc; font-weight: bold; }
+        .total-row td { border-top: 2px solid #333; }
+
+        .btn-export { background: #198754; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; }
+        .btn-fetch { background: #0d6efd; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        
+        .filters { display: flex; gap: 20px; align-items: flex-end; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .filter-group { display: flex; flex-direction: column; gap: 5px; }
+    </style>
+</head>
+<body onload="initReport()">
+
+    <div class="container">
+        <h2 style="margin-bottom: 20px; border-bottom: 3px solid #00a79d; display:inline-block;">Financial Report</h2>
+
+        <div class="filters">
+            <div class="filter-group" style="flex: 2;">
+                <label>Hotel Name</label>
+                <select id="reportHotelSelect" class="input"><option value="ALL">All Hotels</option></select>
+            </div>
+            <div class="filter-group" style="flex: 1;">
+                <label>From Date</label>
+                <input type="date" id="fromDate" class="input">
+            </div>
+            <div class="filter-group" style="flex: 1;">
+                <label>To Date</label>
+                <input type="date" id="toDate" class="input">
+            </div>
+            <div class="filter-group">
+                <button class="btn-fetch" onclick="generateReport()">Fetch All</button>
+            </div>
+        </div>
+
+        <div class="report-summary" style="margin-top: 30px;">
+            <div class="section-header">PROFIT LOSS</div>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>TOTAL INCOME</th>
+                        <th>TOTAL EXPENSES</th>
+                        <th>TOTAL PROFIT / LOSS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="sumIncome">₹ 0.00</td>
+                        <td id="sumExpense">₹ 0.00</td>
+                        <td id="sumProfit" class="profit-green">₹ 0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-header">INCOME DATA</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>NO.</th>
+                    <th>HOTEL NAME</th>
+                    <th>SOURCE</th>
+                    <th>COUNT</th>
+                    <th>COLLECTION</th>
+                    <th>COMMISSION</th>
+                    <th style="background:#99ffcc">TOTAL INCOME</th>
+                    <th>GPAY</th>
+                    <th>PHONEPE</th>
+                    <th>CASH</th>
+                    <th>CARD</th>
+                    <th>OTHER</th>
+                </tr>
+            </thead>
+            <tbody id="incomeBody"></tbody>
+            <tfoot id="incomeFooter"></tfoot>
+        </table>
+
+        <button class="btn-export">Export</button>
+
+        <div class="section-header" style="margin-top:30px;">EXPENSES DATA</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>NO.</th>
+                    <th>HOTEL NAME</th>
+                    <th>EXPENSE TYPE</th>
+                    <th>DATE</th>
+                    <th>TOTAL AMOUNT</th>
+                </tr>
+            </thead>
+            <tbody id="expenseBody"></tbody>
+            <tfoot id="expenseFooter"></tfoot>
+        </table>
+
+    </div>
+
+    <script src="report.js"></script>
+</body>
+</html>

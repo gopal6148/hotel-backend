@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Dashboard</title>
+    <link rel="stylesheet" href="booking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Extra styles specific to the dashboard layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 25px;
+            color: #ccc;
+            text-decoration: none;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background-color: #00a79d; /* Your primary color */
+            color: white;
+        }
+        .main-content {
+            flex: 1;
+            background-color: #f4f6f9;
+            padding: 20px;
+        }
+        .welcome-banner {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .grid-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .link-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border: 1px solid #eee;
+        }
+        .link-card:hover {
+            transform: translateY(-5px);
+            border-color: #00a79d;
+        }
+        .link-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #00a79d;
+        }
+        .link-card h3 { margin: 0; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-hotel"></i> Admin
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="booking.html"><i class="fa-solid fa-calendar-check"></i> Bookings</a></li>
+            <li><a href="expense-dashboard.html"><i class="fa-solid fa-money-bill-wave"></i> Expenses</a></li>
+            <li><a href="new-hotel.html"><i class="fa-solid fa-building"></i> Add Hotel</a></li>
+            <li><a href="new-room.html"><i class="fa-solid fa-door-open"></i> Add Room</a></li>
+             <li><a href="report.html"> <i class="fa-solid fa-money-bill-wave"></i>Report </a></li>
+             <li><a href="/logout"> <i class="fa-solid fa-calendar-check"></i> Logout </a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        
+        <div class="welcome-banner">
+            <h2>Welcome, Admin</h2>
+            <p>Select a module below to manage your hotel operations.</p>
+        </div>
+
+        <div class="grid-links">
+            
+            <a href="booking.html" class="link-card">
+                <i class="fa-solid fa-calendar-check"></i>
+                <h3>Booking Management</h3>
+                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Check-ins & Reservations</p>
+            </a>
+
+            <a href="expense-dashboard.html" class="link-card">
+                <i class="fa-solid fa-money-check-dollar"></i>
+                <h3>Expense Tracker</h3>
+                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Manage Bills & Salary</p>
+            </a>
+
+            <a href="new-hotel.html" class="link-card">
+                <i class="fa-solid fa-hotel"></i>
+                <h3>Register Hotel</h3>
+                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Add New Branch</p>
+            </a>
+
+            <a href="new-room.html" class="link-card">
+                <i class="fa-solid fa-bed"></i>
+                <h3>Room Inventory</h3>
+                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Add New Rooms</p>
+            </a>
+
+        </div>
+
+     <!-- <div class="row mt-20"> -->
+            <!-- <div class="col border-box"> -->
+                <!-- <h4>System Status</h4> -->
+                <!-- <p>Backend API: <span style="color:green; font-weight:bold;">Online</span></p> -->
+                <!-- <p>Port: <span style="font-family:monospace">8080</span></p> -->
+            <!-- </div> -->
+        <!-- </div> -->
+
+    </main>
+</div>
+
+
+</body>
+</html>

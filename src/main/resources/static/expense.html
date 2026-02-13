@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>New Expenses</title>
+  <link rel="stylesheet" href="expense.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>NEW EXPENSES</h2>
+
+  <div class="row">
+    <select id="hotelSelect"></select>
+    <select id="expenseType">
+      <option value="">-- Select Type --</option>
+      <option>Electricity</option>
+      <option>Water</option>
+      <option>Staff Salary</option>
+      <option>Maintenance</option>
+      <option>Other</option>
+    </select>
+    <input type="date" id="expenseDate">
+  </div>
+
+  <div class="row">
+    <input type="number" id="amount" placeholder="Amount">
+    <input id="remark" placeholder="Expenses Remark">
+  </div>
+
+  <div class="buttons">
+    <button class="save" onclick="saveExpense()">Save</button>
+    <button class="reset">Reset</button>
+    <button class="close">Close</button>
+  </div>
+</div>
+
+<script src="expense.js"></script>
+</body>
+</html>
