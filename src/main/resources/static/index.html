@@ -3,21 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Main Dashboard</title>
-    <link rel="stylesheet" href="booking.css">
+    <title>Hotel Admin System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        /* Extra styles specific to the dashboard layout */
-        .dashboard-container {
+        /* --- MERGED CSS --- */
+        :root {
+            --primary: #00a79d;
+            --primary-dark: #00897b;
+            --secondary: #6c757d;
+            --danger: #dc3545;
+            --bg: #f4f6f9;
+            --text: #333;
+            --border: #ddd;
+            --white: #ffffff;
+            --sidebar-width: 250px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            color: var(--text);
             display: flex;
             min-height: 100vh;
         }
+
+        /* Sidebar */
         .sidebar {
-            width: 250px;
+            width: var(--sidebar-width);
             background-color: #343a40;
             color: white;
             display: flex;
             flex-direction: column;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
         }
         .sidebar-header {
             padding: 20px;
@@ -25,6 +46,7 @@
             font-weight: bold;
             background: rgba(0,0,0,0.1);
             text-align: center;
+            border-bottom: 1px solid #4b545c;
         }
         .sidebar-menu {
             list-style: none;
@@ -40,115 +62,979 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            cursor: pointer;
         }
         .sidebar-menu li a:hover, .sidebar-menu li a.active {
-            background-color: #00a79d; /* Your primary color */
+            background-color: var(--primary);
             color: white;
         }
+
+        /* Main Content */
         .main-content {
             flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
             background-color: #f4f6f9;
-            padding: 20px;
+            width: calc(100% - var(--sidebar-width));
         }
-        .welcome-banner {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .grid-links {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
-        .link-card {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            text-align: center;
-            text-decoration: none;
-            color: #333;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
-            border: 1px solid #eee;
-        }
-        .link-card:hover {
-            transform: translateY(-5px);
-            border-color: #00a79d;
-        }
-        .link-card i {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-            color: #00a79d;
-        }
-        .link-card h3 { margin: 0; font-size: 1.1rem; }
+
+        /* General UI Elements */
+        .hidden { display: none !important; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; display: inline-flex; align-items: center; gap: 5px; color: white; }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background-color: var(--primary); }
+        .btn-secondary { background-color: var(--secondary); }
+        .btn-danger { background-color: var(--danger); }
+        .btn-export { background: #198754; }
+        .sm { font-size: 0.8rem; padding: 4px 8px; }
+        .large { padding: 12px 30px; font-size: 1rem; }
+        
+        /* Cards */
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 20px; }
+        .card-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; }
+        .card-header h3, .card-header h2 { margin: 0; color: var(--primary-dark); }
+        .card-body { padding: 25px; }
+
+        /* Forms */
+        .row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .col { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+        .col-sm { flex: 0.3; min-width: 80px; }
+        
+        label { margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; color: #555; }
+        .input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95rem; width: 100%; box-sizing: border-box; }
+        .input:focus { outline: none; border-color: var(--primary); }
+        
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        .table { width: 100%; border-collapse: collapse; min-width: 600px; background: white; }
+        .table th, .table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .table th { background-color: #f8f9fa; font-weight: 600; color: #555; }
+        .text-right { text-align: right; }
+        
+        /* Dashboard Home Specific */
+        .welcome-banner { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .grid-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .link-card { background: white; padding: 30px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s; border: 1px solid #eee; }
+        .link-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .link-card i { font-size: 2.5rem; margin-bottom: 15px; color: var(--primary); }
+        
+        /* Report Specific */
+        .summary-table { width: 100%; border: 1px solid #ddd; margin-bottom: 20px; }
+        .summary-table th { background: #e0e0e0; padding: 10px; text-align: center; border: 1px solid #ccc; }
+        .summary-table td { padding: 15px; font-size: 1.2rem; font-weight: bold; text-align: center; border: 1px solid #ccc; }
+        .profit-green { background-color: #00ff40; color: #000; }
+        .loss-red { background-color: #ff4d4d; color: #fff; }
+        .section-header { background: #e0e0e0; padding: 8px; font-weight: bold; text-align: center; border: 1px solid #ccc; margin-top: 20px; }
+        
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: white; width: 90%; max-width: 500px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; max-height: 70vh; overflow-y: auto; }
+        .modal-footer { padding: 15px 20px; text-align: right; border-top: 1px solid #eee; background: #f9f9f9; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+        .close-modal { font-size: 1.5rem; cursor: pointer; color: #888; }
+        
+        /* Expense Specific Tweaks */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .total-badge { background: #00cfe8; padding: 5px 10px; border-radius: 20px; font-size: 0.9rem; color: #fff; }
+        
+        /* Small Utility */
+        .mt-20 { margin-top: 20px; }
+        .center-actions { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .border-box { border: 1px solid var(--border); padding: 15px; border-radius: 6px; background: #fff; }
+        .input-group { display: flex; gap: 8px; margin-bottom: 10px; }
+
     </style>
 </head>
-<body>
+<body onload="initGlobalApp()">
 
-<div class="dashboard-container">
-    
     <nav class="sidebar">
         <div class="sidebar-header">
-            <i class="fa-solid fa-hotel"></i> Admin
+            <i class="fa-solid fa-hotel"></i> Admin System
         </div>
         <ul class="sidebar-menu">
-            <li><a href="booking.html"><i class="fa-solid fa-calendar-check"></i> Bookings</a></li>
-            <li><a href="expense-dashboard.html"><i class="fa-solid fa-money-bill-wave"></i> Expenses</a></li>
-            <li><a href="new-hotel.html"><i class="fa-solid fa-building"></i> Add Hotel</a></li>
-            <li><a href="new-room.html"><i class="fa-solid fa-door-open"></i> Add Room</a></li>
-             <li><a href="report.html"> <i class="fa-solid fa-money-bill-wave"></i>Report </a></li>
-             <li><a href="/logout"> <i class="fa-solid fa-calendar-check"></i> Logout </a></li>
+            <li><a onclick="switchSection('home')" id="nav-home" class="active"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a onclick="switchSection('bookings')" id="nav-bookings"><i class="fa-solid fa-calendar-check"></i> Bookings</a></li>
+            <li><a onclick="switchSection('expenses')" id="nav-expenses"><i class="fa-solid fa-money-bill-wave"></i> Expenses</a></li>
+            <li><a onclick="switchSection('add-hotel')" id="nav-add-hotel"><i class="fa-solid fa-building"></i> Add Hotel</a></li>
+            <li><a onclick="switchSection('add-room')" id="nav-add-room"><i class="fa-solid fa-door-open"></i> Add Room</a></li>
+            <li><a onclick="switchSection('reports')" id="nav-reports"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
+           
+            <li style="margin-top: auto; border-top: 1px solid #4b545c;">
+                <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </li>
         </ul>
     </nav>
 
     <main class="main-content">
-        
-        <div class="welcome-banner">
-            <h2>Welcome, Admin</h2>
-            <p>Select a module below to manage your hotel operations.</p>
-        </div>
 
-        <div class="grid-links">
+        <section id="section-home">
+            <div class="welcome-banner">
+                <h2>Welcome, Admin</h2>
+                <p>Select a module below to manage your hotel operations.</p>
+            </div> 
+            <div class="grid-links">
+                <div onclick="switchSection('bookings')" class="link-card">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <h3>Booking Management</h3>
+                    <p style="color:#777; font-size:0.9rem; margin-top:5px;">Check-ins & Reservations</p>
+                </div>
+                <div onclick="switchSection('expenses')" class="link-card">
+                    <i class="fa-solid fa-money-check-dollar"></i>
+                    <h3>Expense Tracker</h3>
+                    <p style="color:#777; font-size:0.9rem; margin-top:5px;">Manage Bills & Salary</p>
+                </div>
+                <div onclick="switchSection('add-hotel')" class="link-card">
+                    <i class="fa-solid fa-hotel"></i>
+                    <h3>Register Hotel</h3>
+                    <p style="color:#777; font-size:0.9rem; margin-top:5px;">Add New Branch</p>
+                </div>
+                <div onclick="switchSection('reports')" class="link-card">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <h3>Financial Reports</h3>
+                    <p style="color:#777; font-size:0.9rem; margin-top:5px;">Profit & Loss</p>
+                </div>
+            </div>
             
-            <a href="booking.html" class="link-card">
-                <i class="fa-solid fa-calendar-check"></i>
-                <h3>Booking Management</h3>
-                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Check-ins & Reservations</p>
-            </a>
+            <div class="card mt-20">
+                <div class="card-header"><h3>Quick Stats</h3></div>
+                <div class="card-body">
+                    <div class="row" style="text-align: center;">
+                        <div class="col border-box">
+                            <h2 id="countHotels" style="color:var(--primary)">0</h2>
+                            <p>Total Hotels</p>
+                        </div>
+                        <div class="col border-box">
+                            <h2 id="countRooms" style="color:var(--primary)">0</h2>
+                            <p>Total Rooms</p>
+                        </div>
+                        <div class="col border-box">
+                            <h2 id="countToday" style="color:var(--primary)">0</h2>
+                            <p>Today's Bookings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-            <a href="expense-dashboard.html" class="link-card">
-                <i class="fa-solid fa-money-check-dollar"></i>
-                <h3>Expense Tracker</h3>
-                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Manage Bills & Salary</p>
-            </a>
+        <section id="section-bookings" class="hidden">
+            <div id="view-booking-list">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>All Bookings</h3>
+                        <div>
+                            <select id="sourceFilter" class="input" style="width:auto; display:inline-block;" onchange="applyBookingFilter()">
+                                <option value="ALL">All Sources</option>
+                                <option value="Direct">Direct</option>
+                                <option value="OTA">OTA</option>
+                                <option value="Airbnb">Airbnb</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="showBookingForm()">
+                                <i class="fa-solid fa-plus"></i> New Booking
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Guest Info</th>
+                                    <th>Source</th>
+                                    <th>Dates</th>
+                                    <th>Room</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
-            <a href="new-hotel.html" class="link-card">
-                <i class="fa-solid fa-hotel"></i>
-                <h3>Register Hotel</h3>
-                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Add New Branch</p>
-            </a>
+            <div id="view-booking-form" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>New Booking Entry</h3>
+                        <button class="btn btn-secondary sm" onclick="showBookingList()">Back to List</button>
+                    </div>
+                    <div class="card-body">
+                        <form id="bookingForm" onsubmit="return false;">
+                            <div class="row">
+                                <div class="col">
+                                    <label>Hotel Name</label>
+                                    <select id="bookingHotelSelect" class="input"><option value="">-- Select Hotel --</option></select>
+                                </div>
+                                <div class="col">
+                                    <label>Booking Source</label>
+                                    <select id="bookingFrom" class="input">
+                                        <option value="Direct">Direct</option>
+                                        <option value="OTA">OTA</option>
+                                        <option value="Airbnb">Airbnb</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label>Ref Booking ID</label>
+                                    <input type="text" id="refBookingId" class="input" placeholder="Optional">
+                                </div>
+                            </div>
 
-            <a href="new-room.html" class="link-card">
-                <i class="fa-solid fa-bed"></i>
-                <h3>Room Inventory</h3>
-                <p style="color:#777; font-size:0.9rem; margin-top:5px;">Add New Rooms</p>
-            </a>
+                            <div class="row">
+                                <div class="col"><label>From Date</label><input type="date" id="bookingFromDate" class="input"></div>
+                                <div class="col"><label>To Date</label><input type="date" id="bookingToDate" class="input"></div>
+                                <div class="col">
+                                    <label>Total Amount</label>
+                                    <input type="number" id="totalAmountDisplay" class="input bg-light" readonly placeholder="0.00">
+                                </div>
+                                <div class="col"><label>Commission</label><input type="number" id="commission" class="input" placeholder="0.00"></div>
+                            </div>
 
-        </div>
+                            <div class="row">
+                                <div class="col"><label>Contact</label><input type="text" id="customerContact" class="input"></div>
+                                <div class="col"><label>Full Name</label><input type="text" id="customerName" class="input"></div>
+                                <div class="col-sm"><label>Age</label><input type="number" id="age" class="input"></div>
+                                <div class="col"><label>Email</label><input type="email" id="customerEmail" class="input"></div>
+                            </div>
+                            
+                            <div class="row"><div class="col"><label>Address</label><input type="text" id="customerAddress" class="input"></div></div>
 
-     <!-- <div class="row mt-20"> -->
-            <!-- <div class="col border-box"> -->
-                <!-- <h4>System Status</h4> -->
-                <!-- <p>Backend API: <span style="color:green; font-weight:bold;">Online</span></p> -->
-                <!-- <p>Port: <span style="font-family:monospace">8080</span></p> -->
-            <!-- </div> -->
-        <!-- </div> -->
+                            <div class="section-title" style="background:#eee; padding:5px; margin:10px 0;">Guest Details</div>
+                            <div class="row">
+                                <div class="col"><label>Count (e.g. 2 Adults)</label><input type="text" id="guestDetails" class="input"></div>
+                                <div class="col"><label>Guest Names</label><input type="text" id="guestNames" class="input"></div>
+                            </div>
+
+                            <div class="row mt-20">
+                                <div class="col border-box">
+                                    <h4>Add Bill Items</h4>
+                                    <div class="input-group">
+                                        <input type="text" id="billDesc" class="input" placeholder="Item Name">
+                                        <input type="number" id="billAmount" class="input" placeholder="Cost">
+                                        <button type="button" class="btn btn-secondary" onclick="addBillingItem()">Add</button>
+                                    </div>
+                                    <table class="table sm" id="billingTable">
+                                        <thead><tr><th>Desc</th><th class="text-right">Amt</th><th>Action</th></tr></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                    <div class="text-right mt-20">Total: <span id="totalBillingAmount">0.00</span></div>
+                                </div>
+
+                                <div class="col border-box">
+                                    <h4>Add Payment</h4>
+                                    <div class="input-group">
+                                        <input type="number" id="payAmount" class="input" placeholder="Amount">
+                                        <select id="payMode" class="input"><option>CASH</option><option>CARD</option><option>UPI</option></select>
+                                        <button type="button" class="btn btn-secondary" onclick="addPaymentItem()">Add</button>
+                                    </div>
+                                    <table class="table sm" id="paymentTable">
+                                        <thead><tr><th class="text-right">Amt</th><th>Mode</th><th>Action</th></tr></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="row mt-20">
+                                <div class="col">
+                                    <label>Status</label>
+                                    <div style="display:flex; gap:10px;">
+                                        <label><input type="radio" name="bookingStatus" value="BOOKED" checked> Booked</label>
+                                        <label><input type="radio" name="bookingStatus" value="CHECK-IN"> Check-In</label>
+                                        <label><input type="radio" name="bookingStatus" value="CHECK-OUT"> Check-Out</label>
+                                        <label><input type="radio" name="bookingStatus" value="CANCELED"> Canceled</label>
+                                    </div>
+                                </div>
+                                <div class="col"><label>Room No</label><input type="text" id="bookingRoomNo" class="input"></div>
+                                <div class="col"><label>Remark</label><input type="text" id="bookingRemark" class="input"></div>
+                            </div>
+                            
+                            <div class="center-actions">
+                                <button type="button" class="btn btn-primary large" onclick="submitBooking()">Save Booking</button>
+                                <button type="button" class="btn btn-danger large" onclick="showBookingList()">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-expenses" class="hidden">
+            <div id="view-expense-list">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Expense Tracker</h3>
+                        <div>
+                             <span class="total-badge" id="totalExpenseCount">Total: 0</span>
+                             <button class="btn btn-primary" onclick="showExpenseForm()">Add Expense</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                         <div class="row">
+                             <input type="text" id="expenseSearch" class="input" placeholder="Search expenses..." onkeyup="filterExpenses()">
+                         </div>
+                         <div class="table-responsive">
+                             <table class="table">
+                                 <thead>
+                                     <tr>
+                                         <th>SR.NO</th>
+                                         <th>HOTEL NAME</th>
+                                         <th>TYPE</th>
+                                         <th>DATE</th>
+                                         <th>AMOUNT</th>
+                                         <th>REMARK</th>
+                                     </tr>
+                                 </thead>
+                                 <tbody id="expenseTableBody"></tbody>
+                             </table>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-expense-form" class="hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>New Expense</h3>
+                        <button class="btn btn-secondary sm" onclick="showExpenseList()">Back</button>
+                    </div>
+                    <div class="card-body" style="max-width:600px; margin:auto;">
+                        <div class="col" style="margin-bottom:15px;">
+                            <label>Select Hotel</label>
+                            <select id="expenseHotelSelect" class="input"></select>
+                        </div>
+                        <div class="col" style="margin-bottom:15px;">
+                            <label>Expense Type</label>
+                            <select id="expenseType" class="input">
+                                <option value="">-- Select Type --</option>
+                                <option>Electricity</option>
+                                <option>Water</option>
+                                <option>Staff Salary</option>
+                                <option>Maintenance</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="col" style="margin-bottom:15px;">
+                            <label>Date</label>
+                            <input type="date" id="expenseDate" class="input">
+                        </div>
+                        <div class="col" style="margin-bottom:15px;">
+                            <label>Amount</label>
+                            <input type="number" id="expenseAmount" class="input" placeholder="0.00">
+                        </div>
+                        <div class="col" style="margin-bottom:15px;">
+                            <label>Remark</label>
+                            <input type="text" id="expenseRemark" class="input" placeholder="Details...">
+                        </div>
+                        <div class="center-actions">
+                            <button class="btn btn-primary large" onclick="saveExpense()">Save Expense</button>
+                            <button class="btn btn-danger large" onclick="showExpenseList()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-add-hotel" class="hidden">
+            <div class="card" style="max-width:600px; margin:auto;">
+                <div class="card-header">
+                    <h3>Register New Hotel</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row"><input id="addHotelName" class="input" placeholder="Hotel Name"></div>
+                    <div class="row"><input id="addHotelCode" class="input" placeholder="Hotel Code"></div>
+                    <div class="row"><input id="addHotelAddress" class="input" placeholder="Full Address"></div>
+                    <div class="row"><input id="addHotelGst" class="input" placeholder="GST NO"></div>
+                    <div class="row"><input id="addHotelContact" class="input" placeholder="Contact No"></div>
+                    <div class="row"><input id="addHotelEmail" class="input" placeholder="Email Id"></div>
+                    <div class="row">
+                        <select id="addHotelStatus" class="input">
+                            <option>ACTIVE</option>
+                            <option>INACTIVE</option>
+                        </select>
+                    </div>
+                    <div class="center-actions">
+                        <button class="btn btn-primary large" onclick="saveHotel()">Register Hotel</button>
+                        <button class="btn btn-secondary large" onclick="document.getElementById('addHotelName').value=''">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-add-room" class="hidden">
+            <div class="card" style="max-width:600px; margin:auto;">
+                <div class="card-header">
+                    <h3>Add New Rooms</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <label>Select Hotel</label>
+                        <select id="roomHotelSelect" class="input"></select>
+                    </div>
+                    <div class="row"><input id="roomCategory" class="input" placeholder="Category (e.g. Deluxe)"></div>
+                    <div class="row"><input id="addRoomNo" class="input" placeholder="Room Number"></div>
+                    <div class="row">
+                        <select id="roomStatus" class="input">
+                            <option>ACTIVE</option>
+                            <option>INACTIVE</option>
+                        </select>
+                    </div>
+                    <div class="center-actions">
+                        <button class="btn btn-primary large" onclick="saveRoom()">Save Room</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-reports" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Financial Profit & Loss Report</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row" style="align-items: flex-end;">
+                        <div class="col">
+                            <label>Hotel</label>
+                            <select id="reportHotelSelect" class="input"><option value="ALL">All Hotels</option></select>
+                        </div>
+                        <div class="col">
+                            <label>From Date</label>
+                            <input type="date" id="reportFromDate" class="input">
+                        </div>
+                        <div class="col">
+                            <label>To Date</label>
+                            <input type="date" id="reportToDate" class="input">
+                        </div>
+                        <div class="col-sm" style="display:flex;">
+                            <button class="btn btn-primary" style="height:42px; margin-top:23px;" onclick="generateReport()">Fetch Data</button>
+                        </div>
+                    </div>
+
+                    <div class="report-summary mt-20">
+                        <div class="section-header">SUMMARY</div>
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>TOTAL INCOME</th>
+                                    <th>TOTAL EXPENSES</th>
+                                    <th>PROFIT / LOSS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td id="sumIncome">₹ 0.00</td>
+                                    <td id="sumExpense">₹ 0.00</td>
+                                    <td id="sumProfit" class="profit-green">₹ 0.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="section-header">INCOME BREAKDOWN</div>
+                    <div class="table-responsive">
+                        <table class="table sm">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Hotel</th>
+                                    <th>Source</th>
+                                    <th>Collection</th>
+                                    <th>Comm.</th>
+                                    <th style="background:#e0f7fa">Net Income</th>
+                                    <th>GPay</th>
+                                    <th>Cash</th>
+                                    <th>Card</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incomeBody"></tbody>
+                            <tfoot id="incomeFooter"></tfoot>
+                        </table>
+                    </div>
+
+                    <div class="section-header mt-20">EXPENSES BREAKDOWN</div>
+                    <div class="table-responsive">
+                        <table class="table sm">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Hotel</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportExpenseBody"></tbody>
+                            <tfoot id="reportExpenseFooter"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
 
     </main>
-</div>
 
+    <div id="customModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Title</h3>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
 
+    <script>
+        // --- CONSTANTS ---
+        const API_BASE_URL = "https://bert-festive-cash.ngrok-free.dev";
+       //const API_BASE_URL = "localhost:8080";
+
+        // --- GLOBAL STATE ---
+        let billingList = [];
+        let paymentList = [];
+        let bookingsData = [];
+        let expenseList = [];
+        let allHotels = [];
+
+        // --- INITIALIZATION ---
+        function initGlobalApp() {
+            // Set default dates for inputs
+            const today = new Date().toISOString().split('T')[0];
+            const date = new Date();
+            const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0];
+
+            // Bookings
+            if(document.getElementById('bookingFromDate')) document.getElementById('bookingFromDate').value = today;
+            if(document.getElementById('bookingToDate')) document.getElementById('bookingToDate').value = today;
+
+            // Expenses
+            if(document.getElementById('expenseDate')) document.getElementById('expenseDate').value = today;
+
+            // Reports
+            if(document.getElementById('reportToDate')) document.getElementById('reportToDate').value = today;
+            if(document.getElementById('reportFromDate')) document.getElementById('reportFromDate').value = firstDay;
+
+            // Load Global Data
+            loadHotelsGlobal();
+            loadDashboardStats();
+            
+            // Show Home
+            switchSection('home');
+        }
+
+        // --- NAVIGATION ---
+        function switchSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('main > section');
+            sections.forEach(s => s.classList.add('hidden'));
+
+            // Deactivate all sidebar links
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+
+            // Show selected section
+            const target = document.getElementById(`section-${sectionId}`);
+            if(target) target.classList.remove('hidden');
+
+            // Activate link
+            const link = document.getElementById(`nav-${sectionId}`);
+            if(link) link.classList.add('active');
+
+            // Trigger specific loads
+            if(sectionId === 'bookings') loadBookingList();
+            if(sectionId === 'expenses') loadExpenseList();
+            if(sectionId === 'home') loadDashboardStats();
+        }
+
+        // --- SHARED API HELPERS ---
+        async function loadHotelsGlobal() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/hotel`);
+                if(!res.ok) throw new Error("Failed to load hotels");
+                allHotels = await res.json();
+                populateHotelDropdowns();
+            } catch (e) { console.error(e); }
+        }
+
+        function populateHotelDropdowns() {
+            const options = allHotels.map(h => `<option value="${h.hotelName}">${h.hotelName}</option>`).join("");
+            const optionsById = allHotels.map(h => `<option value="${h.id}">${h.hotelName}</option>`).join("");
+
+            // Booking Form (Value = Name)
+            const bookSel = document.getElementById('bookingHotelSelect');
+            if(bookSel) bookSel.innerHTML = `<option value="">-- Select Hotel --</option>` + options;
+
+            // Report Filter (Value = Name)
+            const repSel = document.getElementById('reportHotelSelect');
+            if(repSel) repSel.innerHTML = `<option value="ALL">All Hotels</option>` + options;
+
+            // Expense Form (Value = ID)
+            const expSel = document.getElementById('expenseHotelSelect');
+            if(expSel) expSel.innerHTML = optionsById;
+
+            // Room Form (Value = ID)
+            const roomSel = document.getElementById('roomHotelSelect');
+            if(roomSel) roomSel.innerHTML = optionsById;
+        }
+
+        // --- 1. DASHBOARD LOGIC ---
+        async function loadDashboardStats() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/bookings/dashboard-stats`);
+                if(!res.ok) throw new Error("Stats fail");
+                const stats = await res.json();
+                
+                document.getElementById('countHotels').innerText = stats.totalHotels || 0;
+                document.getElementById('countRooms').innerText = stats.totalRooms || 0;
+                document.getElementById('countToday').innerText = stats.todayBookings || 0;
+            } catch (e) { console.error("Stats Error", e); }
+        }
+
+        // --- 2. BOOKING LOGIC ---
+        function showBookingList() {
+            document.getElementById('view-booking-list').classList.remove('hidden');
+            document.getElementById('view-booking-form').classList.add('hidden');
+            loadBookingList();
+        }
+        function showBookingForm() {
+            document.getElementById('view-booking-list').classList.add('hidden');
+            document.getElementById('view-booking-form').classList.remove('hidden');
+            document.getElementById('bookingForm').reset();
+            billingList = [];
+            paymentList = [];
+            renderBillingItems();
+            renderPaymentItems();
+            updateBookingTotal();
+        }
+
+        async function loadBookingList() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/bookings`);
+                if(!res.ok) throw new Error("Failed fetch bookings");
+                bookingsData = await res.json();
+                renderBookingTable(bookingsData);
+            } catch (e) { console.error(e); }
+        }
+
+        function applyBookingFilter() {
+            const val = document.getElementById('sourceFilter').value;
+            if (val === 'ALL') renderBookingTable(bookingsData);
+            else renderBookingTable(bookingsData.filter(i => i.bookingFrom === val));
+        }
+
+        function renderBookingTable(data) {
+            const tbody = document.getElementById('bookingTableBody');
+            tbody.innerHTML = '';
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No bookings found</td></tr>';
+                return;
+            }
+            data.forEach((b, idx) => {
+                const row = `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${b.customerName || 'Guest'}</strong><br><small>${b.customerContact || ''}</small></td>
+                        <td>${b.bookingFrom || 'Direct'}</td>
+                        <td><small>In: ${b.fromDate}</small><br><small>Out: ${b.toDate}</small></td>
+                        <td>${b.roomNo ? `<span style="color:#007bff; font-weight:bold">${b.roomNo}</span>` : '--'}</td>
+                        <td><strong>${b.status || 'BOOKED'}</strong></td>
+                        <td>$${(b.totalAmount || 0).toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-primary sm" onclick="openAllocateModal(${b.id})"><i class="fa-solid fa-key"></i></button>
+                            <button class="btn btn-secondary sm" onclick="viewPayments(${idx})"><i class="fa-solid fa-receipt"></i></button>
+                            <button class="btn btn-danger sm" onclick="updateBookingStatus(${b.id}, 'check-out')"><i class="fa-solid fa-sign-out-alt"></i></button>
+                        </td>
+                    </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Booking Form Actions
+        function addBillingItem() {
+            const desc = document.getElementById('billDesc').value;
+            const amt = parseFloat(document.getElementById('billAmount').value);
+            if(!desc || isNaN(amt)) return;
+            billingList.push({ description: desc, amount: amt });
+            document.getElementById('billDesc').value = '';
+            document.getElementById('billAmount').value = '';
+            renderBillingItems();
+            updateBookingTotal();
+        }
+        function renderBillingItems() {
+            const tb = document.querySelector('#billingTable tbody');
+            tb.innerHTML = billingList.map((item, i) => 
+                `<tr><td>${item.description}</td><td class="text-right">${item.amount}</td><td><button class="btn btn-danger sm" onclick="billingList.splice(${i},1);renderBillingItems();updateBookingTotal()">X</button></td></tr>`
+            ).join('');
+        }
+        function addPaymentItem() {
+            const amt = parseFloat(document.getElementById('payAmount').value);
+            const mode = document.getElementById('payMode').value;
+            if(isNaN(amt)) return;
+            paymentList.push({ paidAmount: amt, paymentMode: mode });
+            document.getElementById('payAmount').value='';
+            renderPaymentItems();
+        }
+        function renderPaymentItems() {
+            const tb = document.querySelector('#paymentTable tbody');
+            tb.innerHTML = paymentList.map((item, i) => 
+                `<tr><td class="text-right">${item.paidAmount}</td><td>${item.paymentMode}</td><td><button class="btn btn-danger sm" onclick="paymentList.splice(${i},1);renderPaymentItems()">X</button></td></tr>`
+            ).join('');
+        }
+        function updateBookingTotal() {
+            let total = billingList.reduce((sum, item) => sum + item.amount, 0);
+            document.getElementById('totalBillingAmount').innerText = total.toFixed(2);
+            document.getElementById('totalAmountDisplay').value = total.toFixed(2);
+        }
+
+        function submitBooking() {
+            const data = {
+                hotelName: document.getElementById('bookingHotelSelect').value,
+                bookingFrom: document.getElementById('bookingFrom').value,
+                refBookingId: document.getElementById('refBookingId').value,
+                fromDate: document.getElementById('bookingFromDate').value,
+                toDate: document.getElementById('bookingToDate').value,
+                totalAmount: parseFloat(document.getElementById('totalAmountDisplay').value) || 0,
+                commission: parseFloat(document.getElementById('commission').value) || 0,
+                customerName: document.getElementById('customerName').value,
+                customerContact: document.getElementById('customerContact').value,
+                customerEmail: document.getElementById('customerEmail').value,
+                customerAddress: document.getElementById('customerAddress').value,
+                age: parseInt(document.getElementById('age').value) || 0,
+                guestDetails: document.getElementById('guestDetails').value,
+                guestNames: document.getElementById('guestNames').value,
+                bookingStatus: document.querySelector('input[name="bookingStatus"]:checked').value,
+                roomNo: document.getElementById('bookingRoomNo').value,
+                bookingRemark: document.getElementById('bookingRemark').value,
+                billingItems: billingList,
+                paymentHistory: paymentList
+            };
+
+            fetch(`${API_BASE_URL}/api/bookings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => { if(!res.ok) throw new Error(); return res.json(); })
+            .then(d => { alert("Saved!"); showBookingList(); })
+            .catch(e => alert("Error saving booking"));
+        }
+
+        async function updateBookingStatus(id, type) {
+            if(!confirm(`Confirm ${type}?`)) return;
+            try {
+                await fetch(`${API_BASE_URL}/api/bookings/${id}/${type}`, { method: 'PUT' });
+                loadBookingList();
+            } catch(e) { alert("Failed"); }
+        }
+
+        // --- 3. EXPENSE LOGIC ---
+        function showExpenseList() {
+            document.getElementById('view-expense-list').classList.remove('hidden');
+            document.getElementById('view-expense-form').classList.add('hidden');
+            loadExpenseList();
+        }
+        function showExpenseForm() {
+            document.getElementById('view-expense-list').classList.add('hidden');
+            document.getElementById('view-expense-form').classList.remove('hidden');
+        }
+
+        async function loadExpenseList() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/expense/list`);
+                const data = await res.json();
+                expenseList = data; // store for filtering
+                renderExpenseTable(data);
+                document.getElementById('totalExpenseCount').innerText = "Total: " + data.length;
+            } catch(e) { console.error(e); }
+        }
+
+        function renderExpenseTable(data) {
+            const tb = document.getElementById('expenseTableBody');
+            tb.innerHTML = data.map((e, i) => `
+                <tr>
+                    <td>${i+1}</td>
+                    <td>${e.hotelName || ''}</td>
+                    <td>${e.expenseType}</td>
+                    <td>${new Date(e.date || e.expenseDate).toLocaleDateString()}</td>
+                    <td>₹ ${e.amount}</td>
+                    <td>${e.remark}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function filterExpenses() {
+            const txt = document.getElementById('expenseSearch').value.toLowerCase();
+            const filtered = expenseList.filter(e => 
+                (e.hotelName && e.hotelName.toLowerCase().includes(txt)) || 
+                (e.expenseType && e.expenseType.toLowerCase().includes(txt))
+            );
+            renderExpenseTable(filtered);
+        }
+
+        function saveExpense() {
+            const data = {
+                hotelId: document.getElementById('expenseHotelSelect').value,
+                expenseType: document.getElementById('expenseType').value,
+                expenseDate: document.getElementById('expenseDate').value,
+                amount: document.getElementById('expenseAmount').value,
+                remark: document.getElementById('expenseRemark').value
+            };
+            fetch(`${API_BASE_URL}/expense`, {
+                method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            }).then(() => { alert("Expense Saved"); showExpenseList(); });
+        }
+
+        // --- 4. HOTEL & ROOM LOGIC ---
+        function saveHotel() {
+            const data = {
+                hotelName: document.getElementById('addHotelName').value,
+                code: document.getElementById('addHotelCode').value,
+                address: document.getElementById('addHotelAddress').value,
+                gstNo: document.getElementById('addHotelGst').value,
+                contactNo: document.getElementById('addHotelContact').value,
+                email: document.getElementById('addHotelEmail').value,
+                status: document.getElementById('addHotelStatus').value
+            };
+            fetch(`${API_BASE_URL}/hotel`, {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify(data)
+            }).then(() => { alert("Hotel Saved"); loadHotelsGlobal(); });
+        }
+
+        function saveRoom() {
+            const data = {
+                hotelId: document.getElementById('roomHotelSelect').value,
+                roomCategory: document.getElementById('roomCategory').value,
+                roomNo: document.getElementById('addRoomNo').value,
+                roomStatus: document.getElementById('roomStatus').value
+            };
+            fetch(`${API_BASE_URL}/room`, {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify(data)
+            }).then(() => { alert("Room Saved"); });
+        }
+
+        // --- 5. REPORT LOGIC ---
+        async function generateReport() {
+            const from = document.getElementById('reportFromDate').value;
+            const to = document.getElementById('reportToDate').value;
+            const hName = document.getElementById('reportHotelSelect').value;
+            
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/report/data?startDate=${from}&endDate=${to}`);
+                if(!res.ok) throw new Error("Fetch failed");
+                const data = await res.json();
+                
+                let bks = data.bookings;
+                let exps = data.expenses;
+
+                if(hName !== "ALL") {
+                    bks = bks.filter(b => b.hotelName === hName);
+                    // assuming expenses have hotelName populated in the report DTO
+                    exps = exps.filter(e => e.hotelName === hName); 
+                }
+                
+                renderReportIncome(bks);
+                renderReportExpense(exps);
+                calculateReportSummary(bks, exps);
+            } catch(e) { alert("Error generating report"); }
+        }
+
+        function renderReportIncome(bookings) {
+            const tb = document.getElementById('incomeBody');
+            const tf = document.getElementById('incomeFooter');
+            tb.innerHTML = '';
+            
+            let total = { coll:0, comm:0, inc:0, gpay:0, cash:0, card:0 };
+            
+            bookings.forEach((b, i) => {
+                const amt = b.totalAmount || 0;
+                const comm = b.commission || 0;
+                const net = amt - comm;
+                
+                total.coll += amt; total.comm += comm; total.inc += net;
+                
+                let g=0, c=0, cd=0;
+                if(b.paymentHistory) {
+                    b.paymentHistory.forEach(p => {
+                        const m = (p.paymentMode || '').toUpperCase();
+                        if(m.includes('UPI') || m.includes('GPAY')) g+=p.paidAmount;
+                        else if(m==='CASH') c+=p.paidAmount;
+                        else if(m==='CARD') cd+=p.paidAmount;
+                    });
+                }
+                total.gpay+=g; total.cash+=c; total.card+=cd;
+
+                tb.innerHTML += `<tr><td>${i+1}</td><td>${b.hotelName}</td><td>${b.bookingFrom}</td><td>${amt}</td><td>${comm}</td><td style="background:#e0f7fa">${net}</td><td>${g}</td><td>${c}</td><td>${cd}</td></tr>`;
+            });
+
+            tf.innerHTML = `<tr style="font-weight:bold; background:#eee"><td colspan="3" class="text-right">TOTAL</td><td>${total.coll}</td><td>${total.comm}</td><td>${total.inc}</td><td>${total.gpay}</td><td>${total.cash}</td><td>${total.card}</td></tr>`;
+        }
+
+        function renderReportExpense(expenses) {
+            const tb = document.getElementById('reportExpenseBody');
+            let sum = 0;
+            tb.innerHTML = expenses.map((e, i) => {
+                sum += (e.amount || 0);
+                return `<tr><td>${i+1}</td><td>${e.hotelName||''}</td><td>${e.expenseType}</td><td>${e.expenseDate}</td><td>${e.amount}</td></tr>`;
+            }).join('');
+            document.getElementById('reportExpenseFooter').innerHTML = `<tr style="font-weight:bold"><td colspan="4" class="text-right">TOTAL</td><td>${sum.toFixed(2)}</td></tr>`;
+        }
+
+        function calculateReportSummary(bks, exps) {
+            const inc = bks.reduce((s,b) => s + ((b.totalAmount||0) - (b.commission||0)), 0);
+            const exp = exps.reduce((s,e) => s + (e.amount||0), 0);
+            const profit = inc - exp;
+
+            document.getElementById('sumIncome').innerText = `₹ ${inc.toFixed(2)}`;
+            document.getElementById('sumExpense').innerText = `₹ ${exp.toFixed(2)}`;
+            const pEl = document.getElementById('sumProfit');
+            pEl.innerText = `₹ ${profit.toFixed(2)}`;
+            pEl.className = profit >= 0 ? 'profit-green' : 'loss-red';
+        }
+
+        // --- MODAL & HELPERS ---
+        function closeModal() { document.getElementById('customModal').classList.add('hidden'); }
+        
+        function openAllocateModal(id) {
+            const m = document.getElementById('customModal');
+            m.classList.remove('hidden');
+            document.getElementById('modalTitle').innerText = "Allocate Room";
+            document.getElementById('modalBody').innerHTML = `
+                <label>Enter Room Number:</label>
+                <input type="text" id="modalRoomInput" class="input" style="width:100%" placeholder="101">
+                <input type="hidden" id="modalBookingId" value="${id}">`;
+            document.getElementById('modalFooter').innerHTML = `
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmAllocation()">Save</button>`;
+        }
+
+        async function confirmAllocation() {
+            const id = document.getElementById('modalBookingId').value;
+            const room = document.getElementById('modalRoomInput').value;
+            if(!room) return alert("Enter room number");
+            try {
+                await fetch(`${API_BASE_URL}/api/bookings/${id}/allocate-room?roomNo=${room}`, { method: 'PUT' });
+                closeModal();
+                loadBookingList();
+            } catch(e) { alert("Failed"); }
+        }
+
+        function viewPayments(idx) {
+            const b = bookingsData[idx];
+            const m = document.getElementById('customModal');
+            m.classList.remove('hidden');
+            document.getElementById('modalTitle').innerText = "Payment History";
+            
+            let html = `<table class="table sm"><thead><tr><th>Amount</th><th>Mode</th></tr></thead><tbody>`;
+            if(b.paymentHistory) b.paymentHistory.forEach(p => html += `<tr><td>${p.paidAmount}</td><td>${p.paymentMode}</td></tr>`);
+            else html += `<tr><td colspan="2">No payments</td></tr>`;
+            html += `</tbody></table>`;
+            
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('modalFooter').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Close</button>`;
+        }
+
+    </script>
 </body>
 </html>
